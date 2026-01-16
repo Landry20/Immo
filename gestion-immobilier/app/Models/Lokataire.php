@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Traits\BelongsToImmobiliere;
+
 class Lokataire extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToImmobiliere;
 
     protected $fillable = [
         'nom_complet',
@@ -18,5 +20,6 @@ class Lokataire extends Model
         'photo',
         'profession',
         'statut',
+        'immobiliere_id',
     ];
 }

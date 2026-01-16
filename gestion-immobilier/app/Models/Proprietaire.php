@@ -4,17 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\BelongsToImmobiliere;
 
 class Proprietaire extends Model
 {
     use HasFactory;
+    use BelongsToImmobiliere;
 
     protected $fillable = [
         'nom_complet',
+        'email',
         'contact',
-        'ville',
-        'commune',
-        'type_piece',
+        'adresse',
+        'type',
+        'immobiliere_id',
         'photo_piece_recto',
         'photo_piece_verso',
         'numero_piece_identite',

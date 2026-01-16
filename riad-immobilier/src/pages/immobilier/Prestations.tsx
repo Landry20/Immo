@@ -13,18 +13,16 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import {
-  prestationsApi,
-  proprietairesApi,
-  logementsApi,
-  lokatairesApi,
-  locationsApi,
-  Prestation,
-  Proprietaire,
-  Logement,
-  Lokataire,
-  Location
-} from "@/lib/api";
+import { prestationsApi } from "@/services/PrestationService";
+import { proprietairesApi } from "@/services/ProprietaireService";
+import { logementsApi } from "@/services/LogementService";
+import { lokatairesApi } from "@/services/LokataireService";
+import { locationsApi } from "@/services/LocationService";
+import type { Prestation } from "@/services/PrestationService";
+import type { Proprietaire } from "@/services/ProprietaireService";
+import type { Logement } from "@/services/LogementService";
+import type { Lokataire } from "@/services/LokataireService";
+import type { Location } from "@/services/LocationService";
 import { format, isAfter, subMonths, startOfMonth, endOfMonth, differenceInDays, differenceInMonths, addMonths, setDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";

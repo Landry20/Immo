@@ -8,9 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Modèle représentant une location (bail entre un locataire et un logement)
  */
+use App\Traits\BelongsToImmobiliere;
+
+/**
+ * Modèle représentant une location (bail entre un locataire et un logement)
+ */
 class Location extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToImmobiliere;
 
     /**
      * Les attributs qui peuvent être assignés en masse.
@@ -24,6 +29,7 @@ class Location extends Model
         'montant_loyer',
         'caution_versee',
         'statut',
+        'immobiliere_id',
     ];
 
     /**

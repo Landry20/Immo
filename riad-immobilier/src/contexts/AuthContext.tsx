@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { authApi, User } from "@/lib/api";
+import { authApi } from "@/services/AuthService";
+import type { User } from "@/services/PersonnelService";
+import { toast } from "sonner";
 
 export type UserRole = "admin" | "employee";
 
@@ -10,6 +12,7 @@ interface AuthContextType {
   userRole: UserRole | null;
   user: User | null;
   login: (email: string, password: string, role: UserRole) => Promise<void>;
+  loginUser: (email: string, password: string, login_type: 'agency' | 'system') => Promise<{ user: User; token: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updatePermissions: (permissions: string[]) => void;
@@ -17,9 +20,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/**
- * Provider gérant l'état global de l'authentification (session, utilisateur, rôles).
- */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,9 +27,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const navigate = useNavigate();
 
-  /**
-   * Efface toutes les données de session locales et redirige vers le login.
-   */
   const clearAuth = useCallback(() => {
     setIsAuthenticated(false);
     setUserRole(null);
@@ -41,9 +38,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate("/login");
   }, [navigate]);
 
-  /**
-   * Rafraîchit les informations de l'utilisateur depuis l'API.
-   */
   const refreshUser = useCallback(async () => {
     try {
       const userData = await authApi.getCurrentUser();
@@ -63,9 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user]);
 
-  /**
-   * Effet de chargement initial : vérifie si un token est présent en local.
-   */
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
     const savedUser = localStorage.getItem("auth_user");
@@ -76,43 +67,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsAuthenticated(true);
         setUser(userData);
         setUserRole(userData.role === 'admin' ? 'admin' : 'employee');
-        // Rafraîchissement silencieux
         refreshUser().catch(() => {
           clearAuth();
         });
       } catch (error) {
-        console.error("Erreur lors de la lecture de l'utilisateur sauvegardé:", error);
         clearAuth();
       }
     }
     setIsLoading(false);
   }, [refreshUser, clearAuth]);
 
-  /**
-   * Fonction de connexion : appelle l'API et met à jour l'état.
-   */
-  const login = async (email: string, password: string, role: UserRole) => {
+  const loginUser = async (email: string, password: string, login_type: 'agency' | 'system') => {
     try {
-      const response = await authApi.loginUser({ email, password });
+      const response = await authApi.loginUser({ email, password, login_type });
       const userData = response.user;
+      const token = response.token;
 
-      if (userData) {
+      if (userData && token) {
+        localStorage.setItem("auth_token", token);
+        localStorage.setItem("auth_user", JSON.stringify(userData));
         setIsAuthenticated(true);
         setUser(userData);
         setUserRole(userData.role === 'admin' ? 'admin' : 'employee');
-        navigate("/dashboard");
+        return { user: userData, token };
       } else {
         throw new Error("Aucune donnée utilisateur reçue");
       }
     } catch (error: any) {
-      console.error("Erreur de connexion:", error);
+      if (error.response?.data?.message === 'LICENSE_EXPIRED_OR_BLOCKED') {
+        navigate("/suspended");
+        throw new Error("Votre compte est suspendu.");
+      }
       throw error;
     }
   };
 
-  /**
-   * Fonction de déconnexion.
-   */
+  const login = async (email: string, password: string, role: UserRole) => {
+    await loginUser(email, password, 'agency');
+    navigate("/dashboard");
+  };
+
   const logout = async () => {
     try {
       await authApi.logout();
@@ -124,28 +118,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading, userRole, user, login, logout, refreshUser, updatePermissions }}>
+    <AuthContext.Provider value={{ isAuthenticated, isLoading, userRole, user, login, loginUser, logout, refreshUser, updatePermissions }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-/**
- * Hook personnalisé pour accéder facilement au contexte d'authentification.
- */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    return {
-      isAuthenticated: false,
-      isLoading: true,
-      userRole: null,
-      user: null,
-      login: async () => { },
-      logout: async () => { },
-      refreshUser: async () => { },
-      updatePermissions: () => { },
-    } as AuthContextType;
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }

@@ -6,9 +6,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+use App\Traits\BelongsToImmobiliere;
+
 class Client extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable, BelongsToImmobiliere;
 
     protected $fillable = [
         'nom_complet',
@@ -16,6 +18,7 @@ class Client extends Authenticatable
         'contact',
         'password',
         'statut',
+        'immobiliere_id',
     ];
 
     protected $hidden = [

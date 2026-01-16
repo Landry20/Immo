@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { echo } from "@/lib/echo";
 import { toast } from "sonner";
 import { MENU_ITEMS } from "@/constants/menu";
-import { notificationsApi } from "@/lib/api";
+import { notificationsApi } from "@/services/NotificationService";
 
 interface NotificationData {
     id: string;

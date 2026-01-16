@@ -8,9 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Modèle représentant une prestation de service (travaux, maintenance, etc.)
  */
+use App\Traits\BelongsToImmobiliere;
+
+/**
+ * Modèle représentant une prestation de service (travaux, maintenance, etc.)
+ */
 class Prestation extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToImmobiliere;
 
     /**
      * Les attributs qui peuvent être assignés en masse.
@@ -29,6 +34,7 @@ class Prestation extends Model
         'tax_amount',
         'date_entree',
         'statut',
+        'immobiliere_id',
     ];
 
     /**

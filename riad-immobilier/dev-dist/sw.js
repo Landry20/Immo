@@ -82,7 +82,7 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "/index.html",
-    "revision": "0.vck0mf8u7f8"
+    "revision": "0.74kfrqq7u1"
   }], {
     "directoryIndex": "index.html"
   });

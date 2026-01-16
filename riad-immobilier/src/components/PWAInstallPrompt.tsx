@@ -3,6 +3,7 @@ import { X, ShieldAlert, BadgeCheck, Info } from "lucide-react";
 import { Button } from "./ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "react-router-dom";
 
 export const PWAInstallPrompt = () => {
     const [deferredPrompt, setDeferredPrompt] = useState<any>((window as any).deferredPrompt || null);
@@ -10,6 +11,11 @@ export const PWAInstallPrompt = () => {
     const [isAppMode, setIsAppMode] = useState(false);
     const [swStatus, setSwStatus] = useState("Vérification...");
     const { toast } = useToast();
+    const location = useLocation();
+
+    const isSystem = location.pathname.startsWith('/system');
+    const appName = isSystem ? "System Core" : "Riad Immo Express";
+    const appLogo = isSystem ? "/system-logo.png" : "/logo.png";
 
     const protocol = window.location.protocol;
     const isSecure = protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -121,10 +127,10 @@ export const PWAInstallPrompt = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 <div className="p-1 rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                                    <img src="/logo.png" alt="Logo" className="h-10 w-10 object-contain rounded-lg" />
+                                    <img src={appLogo} alt="Logo" className="h-10 w-10 object-contain rounded-lg" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h3 className="font-bold text-foreground text-sm italic">Riad Immo Express</h3>
+                                    <h3 className="font-bold text-foreground text-sm italic">{appName}</h3>
                                     <div className="flex gap-2 mt-1 text-[9px] font-bold">
                                         <span className={isSecure ? "text-green-500" : "text-red-500 underline"}>
                                             {isSecure ? <BadgeCheck className="inline h-3 w-3 mr-0.5" /> : <ShieldAlert className="inline h-3 w-3 mr-0.5" />}

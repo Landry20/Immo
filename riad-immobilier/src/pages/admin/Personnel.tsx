@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { personnelApi, User } from "@/lib/api";
+import { personnelApi } from "@/services/PersonnelService";
+import type { User } from "@/services/PersonnelService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

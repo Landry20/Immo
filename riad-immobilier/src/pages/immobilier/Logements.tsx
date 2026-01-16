@@ -21,7 +21,13 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import { logementsApi, Logement, apiClient, proprietairesApi, Proprietaire, geographyApi, Ville, Commune } from "@/lib/api";
+import { logementsApi } from "@/services/LogementService";
+import type { Logement } from "@/services/LogementService";
+import { apiClient } from "@/services/apiClient";
+import { proprietairesApi } from "@/services/ProprietaireService";
+import type { Proprietaire } from "@/services/ProprietaireService";
+import { geographyApi } from "@/services/GeographyService";
+import type { Ville, Commune } from "@/services/GeographyService";
 
 /**
  * Composant affichant une carte individuelle pour un logement.

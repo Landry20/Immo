@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ForgotPasswordDialog } from "@/components/modals/ForgotPasswordDialog";
 import {
   Building2, Shield, Users, Loader2, Moon, Sun, Smartphone
 } from "lucide-react";
@@ -21,6 +23,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [selectedRole, setSelectedRole] = useState<UserRole>("employee");
   const [isLoading, setIsLoading] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,7 +184,13 @@ export default function Login() {
                     <div className="space-y-2">
                       <div className="flex justify-between items-center ml-1">
                         <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Mot de passe</Label>
-                        <a href="#" className="text-xs text-primary hover:underline font-medium">Oublié ?</a>
+                        <button
+                          type="button"
+                          onClick={() => setShowResetDialog(true)}
+                          className="text-xs text-primary hover:underline font-medium"
+                        >
+                          Oublié ?
+                        </button>
                       </div>
                       <Input
                         id="password"
@@ -210,6 +219,8 @@ export default function Login() {
               </CardContent>
             </Card>
           </motion.div>
+
+          <ForgotPasswordDialog open={showResetDialog} onOpenChange={setShowResetDialog} />
 
           <motion.div
             initial={{ opacity: 0 }}

@@ -4,18 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\BelongsToImmobiliere;
 
 class Historique extends Model
 {
     use HasFactory;
+    use BelongsToImmobiliere;
 
     protected $table = 'historique';
 
     protected $fillable = [
         'user_id',
-        'type',
         'action',
         'description',
+        'ip_address',
+        'immobiliere_id',
         'montant',
         'details',
         'metadata',

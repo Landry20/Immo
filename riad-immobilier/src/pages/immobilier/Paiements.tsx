@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Download, RefreshCw, Edit, Trash2, Loader2 } from "lucide-react";
-import jsPDF from "jspdf";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,7 +23,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { prestationsApi, logementsApi, lokatairesApi, Prestation, Logement, Lokataire } from "@/lib/api";
+import { prestationsApi } from "@/services/PrestationService";
+import { logementsApi } from "@/services/LogementService";
+import { lokatairesApi } from "@/services/LokataireService";
+import type { Prestation } from "@/services/PrestationService";
+import type { Logement } from "@/services/LogementService";
+import type { Lokataire } from "@/services/LokataireService";
 
 export default function Paiements() {
   const [prestations, setPrestations] = useState<Prestation[]>([]);
@@ -216,29 +220,20 @@ export default function Paiements() {
   };
 
   const handleDownloadReceipt = (prestation: Prestation) => {
-    const doc = new jsPDF();
-
-    doc.setFontSize(20);
-    doc.text("REÇU DE PAIEMENT", 105, 20, { align: "center" });
-
-    doc.setFontSize(12);
-    doc.text(`N° Prestation: ${prestation.id}`, 20, 40);
-    doc.text(`Locataire: ${prestation.lokataire?.nom_complet || "N/A"}`, 20, 50);
-    doc.text(`Logement: ${prestation.logement?.titre || "N/A"}`, 20, 60);
-    doc.text(`Montant: ${prestation.montant.toLocaleString()} FCFA`, 20, 70);
-    doc.text(`Date: ${new Date(prestation.date_entree).toLocaleDateString("fr-FR")}`, 20, 80);
-    doc.text(`Statut: ${prestation.statut}`, 20, 90);
-
-    doc.setFontSize(10);
-    doc.text("Merci pour votre paiement", 105, 280, { align: "center" });
-
-    doc.save(`recu-prestation-${prestation.id}.pdf`);
-
-    toast({
-      title: "Reçu téléchargé",
-      description: "Le reçu PDF a été téléchargé avec succès.",
-      className: "bg-success text-white border-none"
-    });
+    try {
+      prestationsApi.downloadReceipt(prestation.id);
+      toast({
+        title: "Reçu téléchargé",
+        description: "Le reçu PDF a été ouvert dans un nouvel onglet.",
+        className: "bg-success text-white border-none"
+      });
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de télécharger le reçu.",
+        variant: "destructive"
+      });
+    }
   };
 
   if (loading) {
@@ -425,8 +420,8 @@ export default function Paiements() {
                     <Badge
                       variant="default"
                       className={`rounded-lg ${paiement.statut === "actif"
-                          ? "bg-success/10 text-success hover:bg-success/20"
-                          : "bg-warning/10 text-warning hover:bg-warning/20"
+                        ? "bg-success/10 text-success hover:bg-success/20"
+                        : "bg-warning/10 text-warning hover:bg-warning/20"
                         }`}
                     >
                       {paiement.statut === "actif" ? "Payé" : "En attente"}

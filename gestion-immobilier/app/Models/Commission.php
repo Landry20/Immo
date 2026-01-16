@@ -5,15 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Traits\BelongsToImmobiliere;
+
 class Commission extends Model
 {
     use HasFactory;
+    use BelongsToImmobiliere;
 
     protected $fillable = [
         'prestation_id',
-        'montant_paiement',
-        'taux_commission',
         'montant_commission',
+        'statut_paiement',
+        'date_paiement',
+        'immobiliere_id',
         'date_calcul',
     ];
 

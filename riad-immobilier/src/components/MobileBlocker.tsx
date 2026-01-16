@@ -1,10 +1,23 @@
+import React from "react";
 import { Smartphone } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useLocation } from "react-router-dom";
 
 export function MobileBlocker({ children }: { children: React.ReactNode }) {
-  const isMobile = useIsMobile();
+  // Use a custom check for small screens (< 640px) to differentiate phones from tablets
+  const [isSmallScreen, setIsSmallScreen] = React.useState(false);
+
   const location = useLocation();
+
+  React.useEffect(() => {
+    const checkScreen = () => {
+      setIsSmallScreen(window.innerWidth < 640);
+    };
+
+    checkScreen();
+    window.addEventListener('resize', checkScreen);
+    return () => window.removeEventListener('resize', checkScreen);
+  }, []);
 
   // Allow mobile access only for public pages (Landing and Visiteurs)
   const isPublicPage = location.pathname === "/" || location.pathname === "/visiteurs";
@@ -12,7 +25,7 @@ export function MobileBlocker({ children }: { children: React.ReactNode }) {
   // Autoriser l'accès mobile si l'application est déjà lancée en mode installé (PWA)
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
 
-  if (isMobile && !isPublicPage && !isStandalone) {
+  if (isSmallScreen && !isPublicPage && !isStandalone) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="max-w-md text-center space-y-6">

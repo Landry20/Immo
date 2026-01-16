@@ -4,8 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use App\Traits\BelongsToImmobiliere;
+
 class EtatDesLieux extends Model
 {
+    use BelongsToImmobiliere;
+
     protected $table = 'etats_des_lieux';
 
     protected $fillable = [
@@ -19,6 +23,7 @@ class EtatDesLieux extends Model
         'montant_total_reparation',
         'caution_remboursee',
         'reste_a_payer',
+        'immobiliere_id',
     ];
 
     protected $casts = [

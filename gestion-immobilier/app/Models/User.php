@@ -9,14 +9,12 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * Modèle représentant un utilisateur du système (Admin, Employé, etc.)
  */
+use App\Traits\BelongsToImmobiliere;
+
 class User extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable, BelongsToImmobiliere;
 
-    /**
-     * Les attributs qui peuvent être assignés en masse.
-     * Inclut les informations de profil, d'authentification et de rôle.
-     */
     protected $fillable = [
         'nom_complet',
         'email',
@@ -26,6 +24,7 @@ class User extends Authenticatable
         'statut',
         'permissions',
         'visible_password',
+        'immobiliere_id',
     ];
 
     /**

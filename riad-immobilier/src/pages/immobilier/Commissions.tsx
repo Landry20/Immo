@@ -10,7 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { commissionsApi, Commission } from "@/lib/api";
+import { commissionsApi } from "@/services/CommissionService";
+import type { Commission } from "@/services/CommissionService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

@@ -18,7 +18,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState, useEffect, useMemo } from "react";
-import { geographyApi, Ville, Commune, authApi } from "@/lib/api";
+import { geographyApi } from "@/services/GeographyService";
+import { authApi } from "@/services/AuthService";
+import type { Ville, Commune } from "@/services/GeographyService";
 import { ChevronRight } from "lucide-react";
 import { MENU_ITEMS } from "@/constants/menu";
 import { Button } from "@/components/ui/button";
@@ -91,13 +93,25 @@ export function AppSidebar() {
       <div className="px-4 py-6 bg-muted border-b border-border shrink-0">
         <div className="flex items-center gap-3 justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <Building2 className="h-6 w-6 text-primary-foreground" />
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+              {user?.immobiliere?.logo ? (
+                <img
+                  src={user.immobiliere.logo}
+                  alt="Logo Agence"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Building2 className="h-6 w-6 text-primary-foreground" />
+              )}
             </div>
             {!collapsed && (
-              <div>
-                <h2 className="text-lg font-bold text-foreground">ImmoGest</h2>
-                <p className="text-xs text-muted-foreground">Gestion immobilière</p>
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-foreground truncate max-w-[150px]" title="ImmoGest">
+                  ImmoGest
+                </h2>
+                <p className="text-xs text-muted-foreground truncate" title={user?.immobiliere?.nom}>
+                  {user?.immobiliere?.nom || "Gestion immobilière"}
+                </p>
               </div>
             )}
           </div>

@@ -7,9 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { personnelApi, User, geographyApi, Ville, Commune } from "@/lib/api";
+import { personnelApi } from "@/services/PersonnelService";
+import type { User } from "@/services/PersonnelService";
+import { geographyApi } from "@/services/GeographyService";
+import type { Ville, Commune } from "@/services/GeographyService";
 import { toast } from "sonner";
-import { PermissionsDialog } from "./PermissionsDialog";
+import { PermissionsDialog } from "@/components/modals/PermissionsDialog";
 
 export default function Personnel() {
   const [personnels, setPersonnels] = useState<User[]>([]);
@@ -91,6 +94,19 @@ export default function Personnel() {
   const toggleStatus = async (user: User) => {
     // Implement toggle logic if API supports it
     toast.info("Fonctionnalité en cours de développement");
+  };
+
+  const handleResetPassword = async (user: User) => {
+    if (!confirm(`Êtes-vous sûr de vouloir réinitialiser le mot de passe de ${user.nom_complet} ? Un nouvel accès lui sera envoyé par email.`)) {
+      return;
+    }
+
+    try {
+      await personnelApi.resetPassword(user.id);
+      toast.success("Mot de passe réinitialisé et envoyé par email.");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Erreur lors de la réinitialisation.");
+    }
   };
 
   const filteredPersonnels = personnels.filter(personnel => {
@@ -281,6 +297,14 @@ export default function Personnel() {
                           onClick={() => openPermissions(personnel)}
                         >
                           <Shield className="h-4 w-4 text-purple-500" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Réinitialiser mot de passe"
+                          onClick={() => handleResetPassword(personnel)}
+                        >
+                          <RefreshCw className="h-4 w-4 text-red-500" />
                         </Button>
                       </div>
                     </TableCell>

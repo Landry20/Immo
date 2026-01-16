@@ -9,7 +9,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
-import { authApi, usersApi, User } from "@/lib/api";
+import { authApi } from "@/services/AuthService";
+import { personnelApi as usersApi } from "@/services/PersonnelService";
+import type { User } from "@/services/PersonnelService";
 
 export default function Profil() {
   const { userRole } = useAuth();
@@ -288,6 +290,57 @@ export default function Profil() {
               </Button>
             </CardContent>
           </Card>
+
+          {/* Branding Card - Only for Agency Admins */}
+          {userRole === 'admin' && (
+            <Card className="rounded-3xl border-border/50 shadow-xl bg-card/50 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-8 duration-700">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <UserCircle className="h-5 w-5 text-indigo-500" />
+                  Image de Marque
+                </CardTitle>
+                <CardDescription>Logo de votre agence</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col items-center gap-4 p-4 rounded-2xl bg-muted/30 border border-dashed border-border/50">
+                  <div className="w-24 h-24 bg-white dark:bg-zinc-900 rounded-2xl flex items-center justify-center overflow-hidden border border-border">
+                    {user?.immobiliere?.logo ? (
+                      <img src={user.immobiliere.logo} alt="Logo" className="w-full h-full object-cover" />
+                    ) : (
+                      <UserCircle className="h-10 w-10 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="w-full">
+                    <Label htmlFor="logo-upload" className="cursor-pointer">
+                      <div className="flex items-center justify-center w-full h-10 px-4 py-2 bg-primary text-primary-foreground text-sm font-bold rounded-xl hover:bg-primary/90 transition-all">
+                        Importer un logo
+                      </div>
+                      <Input
+                        id="logo-upload"
+                        type="file"
+                        className="hidden"
+                        accept="image/*"
+                        onChange={async (e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            try {
+                              // Call API
+                              const { message, logo_url } = await import("@/services/AgencyService").then(m => m.agencyApi.updateLogo(e.target.files![0]));
+                              toast({ title: "Succès", description: message, className: "bg-emerald-500 text-white border-none" });
+                              // Force reload to update context/sidebar
+                              window.location.reload();
+                            } catch (err) {
+                              toast({ title: "Erreur", description: "Échec de l'upload.", variant: "destructive" });
+                            }
+                          }
+                        }}
+                      />
+                    </Label>
+                    <p className="text-[10px] text-center text-muted-foreground mt-2">Format: PNG, JPG (Max 2MB)</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

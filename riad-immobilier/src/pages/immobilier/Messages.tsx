@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { messagesApi, Message } from "@/lib/api";
+import { messagesApi } from "@/services/MessageService";
+import type { Message } from "@/services/MessageService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -87,8 +88,8 @@ export default function Messages() {
   // Trier les messages par date
   const sortedMessages = selectedClient
     ? messagesByClient[selectedClient]?.messages.sort(
-        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      ) || []
+      (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    ) || []
     : [];
 
   const handleReply = () => {
@@ -146,11 +147,10 @@ export default function Messages() {
                     <div
                       key={client.id}
                       onClick={() => setSelectedClient(client.id)}
-                      className={`p-4 rounded-lg border cursor-pointer transition-colors ${
-                        selectedClient === client.id
+                      className={`p-4 rounded-lg border cursor-pointer transition-colors ${selectedClient === client.id
                           ? 'bg-primary/10 border-primary'
                           : 'hover:bg-muted'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -202,15 +202,13 @@ export default function Messages() {
                       <div
                         key={message.id}
                         onClick={() => handleSelectMessage(message)}
-                        className={`p-4 rounded-lg border ${
-                          message.sender_type === 'client'
+                        className={`p-4 rounded-lg border ${message.sender_type === 'client'
                             ? 'bg-muted ml-8'
                             : 'bg-primary/10 mr-8'
-                        } ${
-                          selectedMessage?.id === message.id
+                          } ${selectedMessage?.id === message.id
                             ? 'ring-2 ring-primary'
                             : ''
-                        }`}
+                          }`}
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex items-center gap-2">

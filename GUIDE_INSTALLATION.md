@@ -1,103 +1,153 @@
-# Guide Complet d'Installation et de Lancement
+# Guide d'Installation - Riad Immobilier
 
-Ce guide vous explique comment installer et lancer le projet **Riad Immobilier** (Frontend React) et **Gestion Immobilier** (Backend Laravel).
-
----
-
-## 1. Prérequis
-
-Assurez-vous d'avoir installé les outils suivants :
-- **PHP** (>= 8.2)
-- **Composer**
-- **Node.js** & **npm**
-- **MySQL** ou **SQLite**
+Ce guide vous accompagne dans l'installation complète de l'application Riad Immobilier (Frontend React + Backend Laravel).
 
 ---
 
-## 2. Configuration du Backend (Laravel)
+## 📋 Prérequis
 
-Le backend se trouve dans le dossier `gestion-immobilier`.
-
-1. **Installation des dépendances :**
-   ```bash
-   cd gestion-immobilier
-   composer install
-   ```
-
-2. **Configuration du fichier .env :**
-   Copiez le fichier d'exemple et configurez vos accès à la base de données.
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Génération de la clé d'application :**
-   ```bash
-   php artisan key:generate
-   ```
-
-4. **Migration et Seed (Base de données) :**
-   ```bash
-   php artisan migrate --seed
-   ```
-
-5. **Lancement du serveur Backend :**
-   ```bash
-   php artisan serve
-   ```
+Avant de commencer, assurez-vous d'avoir installé :
+- **PHP** >= 8.1
+- **Composer** (gestionnaire de dépendances PHP)
+- **Node.js** >= 18.x et **npm**
+- **MySQL** ou **MariaDB**
+- **Git**
 
 ---
 
-## 3. Configuration du Frontend (React + Vite)
+## 🚀 Installation Backend (Laravel)
 
-Le frontend se trouve dans le dossier `riad-immobilier`.
+### 1. Cloner le projet
+```bash
+cd gestion-immobilier
+```
 
-1. **Installation des dépendances :**
-   ```bash
-   cd riad-immobilier
-   npm install
-   ```
+### 2. Installer les dépendances PHP
+```bash
+composer install
+```
 
-2. **Configuration du fichier .env :**
-   Assurez-vous que l'URL de l'API pointe vers votre backend Laravel.
-   ```env
-   VITE_LARAVEL_API_URL=http://localhost:8000/api
-   ```
+### 3. Configurer l'environnement
+Copiez le fichier `.env.example` en `.env` :
+```bash
+cp .env.example .env
+```
 
-3. **Lancement du serveur Frontend :**
-   ```bash
-   npm run dev
-   ```
+Modifiez le fichier `.env` avec vos paramètres de base de données :
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=immobilier_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 4. Générer la clé d'application
+```bash
+php artisan key:generate
+```
+
+### 5. Importer la base de données
+Un export SQL complet est disponible dans `gestion-immobilier/base_des_donnees/immobilier_db.sql`.
+
+**Option A : Via ligne de commande**
+```bash
+mysql -u root -p immobilier_db < base_des_donnees/immobilier_db.sql
+```
+
+**Option B : Via phpMyAdmin**
+1. Créez une base de données nommée `immobilier_db`
+2. Importez le fichier `base_des_donnees/immobilier_db.sql`
+
+### 6. Lancer le serveur de développement
+```bash
+php artisan serve
+```
+Le backend sera accessible sur `http://localhost:8000`
 
 ---
 
-## 4. Configuration des WebSockets (Reverb)
+## 🎨 Installation Frontend (React)
 
-Le projet utilise **Laravel Reverb** pour les fonctionnalités en temps réel.
+### 1. Accéder au dossier frontend
+```bash
+cd riad-immobilier
+```
 
-1. **Installation de Reverb (si non fait) :**
-   ```bash
-   php artisan reverb:install
-   ```
+### 2. Installer les dépendances Node
+```bash
+npm install
+```
 
-2. **Lancement du serveur de WebSockets :**
-   ```bash
-   php artisan reverb:start
-   ```
+### 3. Configurer l'API
+Créez un fichier `.env` à la racine du frontend :
+```env
+VITE_API_URL=http://localhost:8000/api
+```
 
-3. **Configuration dans le Frontend :**
-   Le frontend utilise `Laravel Echo` et `Pusher JS`. La configuration se trouve généralement dans `src/lib/echo.ts` ou dans le point d'entrée de l'application.
-
----
-
-## 5. Résumé du Lancement
-
-Pour que tout fonctionne, vous devez avoir trois terminaux ouverts :
-
-1. **Backend :** `php artisan serve`
-2. **WebSockets :** `php artisan reverb:start`
-3. **Frontend :** `npm run dev`
+### 4. Lancer le serveur de développement
+```bash
+npm run dev
+```
+Le frontend sera accessible sur `http://localhost:5173`
 
 ---
 
-## Guide des Commentaires
-Le code a été entièrement commenté en français pour faciliter la compréhension des fonctionnalités de base de données (Backend) et de l'interface (Frontend).
+## 🔐 Accès Initial
+
+### Super-Admin Système
+Pour créer le premier super-administrateur, utilisez la route :
+```bash
+POST http://localhost:8000/api/system/setup-admin
+```
+Avec le corps JSON :
+```json
+{
+  "nom_complet": "Votre Nom",
+  "email": "admin@example.com",
+  "password": "VotreMotDePasse"
+}
+```
+
+### Connexion
+- **Module Système** : `http://localhost:5173/system/login`
+- **Module Agence** : `http://localhost:5173/login`
+
+---
+
+## 📧 Configuration Email (Optionnel)
+
+Pour activer l'envoi d'emails (notifications, réinitialisation de mot de passe), configurez les paramètres SMTP dans le `.env` du backend :
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=votre-email@gmail.com
+MAIL_PASSWORD=votre-mot-de-passe-application
+MAIL_FROM_ADDRESS=votre-email@gmail.com
+MAIL_FROM_NAME="Riad Immobilier"
+```
+
+---
+
+## 🛠️ Commandes Utiles
+
+### Backend
+- `php artisan migrate:fresh` : Réinitialiser la base de données
+- `php artisan cache:clear` : Vider le cache
+- `php artisan storage:link` : Créer le lien symbolique pour le stockage public
+
+### Frontend
+- `npm run build` : Compiler pour la production
+- `npm run preview` : Prévisualiser la version de production
+
+---
+
+## 📞 Support
+
+Pour toute question technique, consultez le fichier `README.md` à la racine du projet.
+
+---
+
+*Guide d'installation - Riad Immobilier © 2026*

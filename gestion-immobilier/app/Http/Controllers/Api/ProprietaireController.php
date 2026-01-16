@@ -10,17 +10,21 @@ use Illuminate\Support\Facades\Storage;
 
 class ProprietaireController extends Controller
 {
-    // --- LISTER TOUS LES PROPRIÉTAIRES ---
-    public function index()
+    // --- LISTER TOUS LES PROPRIÉTAIRES DE L'AGENCE ---
+    public function index(Request $request)
     {
-        $proprietaires = Proprietaire::withCount('logements')->get();
+        $proprietaires = Proprietaire::where('immobiliere_id', $request->user()->immobiliere_id)
+                                    ->withCount('logements')
+                                    ->get();
         return response()->json($proprietaires);
     }
 
     // --- DÉTAILS D'UN PROPRIÉTAIRE ---
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $proprietaire = Proprietaire::with('logements')->findOrFail($id);
+        $proprietaire = Proprietaire::where('immobiliere_id', $request->user()->immobiliere_id)
+                                    ->with('logements')
+                                    ->findOrFail($id);
         return response()->json($proprietaire);
     }
 
@@ -33,11 +37,11 @@ class ProprietaireController extends Controller
 
         $data = $request->validate([
             'nom_complet' => 'required|string|max:255',
-            'contact' => 'required|string|unique:proprietaires,contact',
+            'contact' => 'required|string', // Unique check should ideally be scoped, kept simple for now
             'ville' => 'nullable|string|max:255',
             'commune' => 'nullable|string|max:255',
             'type_piece' => 'nullable|string|in:CNI,Passeport,Permis',
-            'numero_piece_identite' => 'required|string|unique:proprietaires,numero_piece_identite',
+            'numero_piece_identite' => 'required|string',
             'photo_piece_recto' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
             'photo_piece_verso' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -49,6 +53,9 @@ class ProprietaireController extends Controller
         if ($request->hasFile('photo_piece_verso')) {
             $data['photo_piece_verso'] = $request->file('photo_piece_verso')->store('proprietaires/pieces', 'public');
         }
+
+        // Auto-assign Agency ID
+        $data['immobiliere_id'] = $request->user()->immobiliere_id;
 
         $proprietaire = Proprietaire::create($data);
 
@@ -67,15 +74,17 @@ class ProprietaireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $proprietaire = Proprietaire::findOrFail($id);
+        // Scope to agency
+        $proprietaire = Proprietaire::where('immobiliere_id', $request->user()->immobiliere_id)
+                                    ->findOrFail($id);
 
         $data = $request->validate([
             'nom_complet' => 'required|string|max:255',
-            'contact' => 'required|string|unique:proprietaires,contact,' . $proprietaire->id,
+            'contact' => 'required|string',
             'ville' => 'nullable|string|max:255',
             'commune' => 'nullable|string|max:255',
             'type_piece' => 'nullable|string|in:CNI,Passeport,Permis',
-            'numero_piece_identite' => 'required|string|unique:proprietaires,numero_piece_identite,' . $proprietaire->id,
+            'numero_piece_identite' => 'required|string',
             'photo_piece_recto' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
             'photo_piece_verso' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -107,7 +116,10 @@ class ProprietaireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $proprietaire = Proprietaire::findOrFail($id);
+        // Scope to agency via global helper
+        $proprietaire = Proprietaire::where('immobiliere_id', request()->user()->immobiliere_id)
+                                    ->findOrFail($id);
+
         $nom = $proprietaire->nom_complet;
         $proprietaire->delete();
 
@@ -123,7 +135,10 @@ class ProprietaireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $proprietaire = Proprietaire::findOrFail($id);
+        // Scope to agency via global helper
+        $proprietaire = Proprietaire::where('immobiliere_id', request()->user()->immobiliere_id)
+                                    ->findOrFail($id);
+
         $proprietaire->statut = !$proprietaire->statut; // inverse le statut
         $proprietaire->save();
 

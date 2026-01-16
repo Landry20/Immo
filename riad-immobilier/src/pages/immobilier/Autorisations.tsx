@@ -7,7 +7,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { usersApi, menusApi, autorisationsApi, User, Menu, Autorisation } from "@/lib/api";
+import { personnelApi as usersApi } from "@/services/PersonnelService";
+import { menusApi } from "@/services/MenuService";
+import { autorisationsApi } from "@/services/MenuService";
+import type { User } from "@/services/PersonnelService";
+import type { Menu, Autorisation } from "@/services/MenuService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function Autorisations() {
@@ -64,7 +68,7 @@ export default function Autorisations() {
 
   const filteredEmployees = employees.filter(u => {
     const matchSearch = u.nom_complet.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                       u.email.toLowerCase().includes(searchTerm.toLowerCase());
+      u.email.toLowerCase().includes(searchTerm.toLowerCase());
     return matchSearch;
   });
 

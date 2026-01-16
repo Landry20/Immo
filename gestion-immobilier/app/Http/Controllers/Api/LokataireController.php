@@ -10,9 +10,9 @@ use App\Helpers\AuthorizationHelper;
 class LokataireController extends Controller
 {
     // --- LISTER TOUS LES LOCATAIRES ---
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(Lokataire::all());
+        return response()->json(Lokataire::where('immobiliere_id', $request->user()->immobiliere_id)->get());
     }
 
     // --- AJOUTER UN LOCATAIRE ---
@@ -37,6 +37,7 @@ class LokataireController extends Controller
         }
 
         $data['statut'] = 'prêt';
+        $data['immobiliere_id'] = $request->user()->immobiliere_id;
 
         $lokataire = Lokataire::create($data);
 
@@ -53,7 +54,8 @@ class LokataireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $lokataire = Lokataire::findOrFail($id);
+        $lokataire = Lokataire::where('immobiliere_id', $request->user()->immobiliere_id)
+                              ->findOrFail($id);
 
         $data = $request->validate([
             'nom_complet' => 'required|string|max:255',
@@ -85,7 +87,8 @@ class LokataireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $lokataire = Lokataire::findOrFail($id);
+        $lokataire = Lokataire::where('immobiliere_id', request()->user()->immobiliere_id)
+                              ->findOrFail($id);
 
         if ($lokataire->photo) Storage::disk('public')->delete($lokataire->photo);
         $lokataire->delete();
@@ -100,7 +103,8 @@ class LokataireController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $lokataire = Lokataire::findOrFail($id);
+        $lokataire = Lokataire::where('immobiliere_id', request()->user()->immobiliere_id)
+                              ->findOrFail($id);
         $lokataire->update(['statut' => 'inactif']);
 
         return response()->json([

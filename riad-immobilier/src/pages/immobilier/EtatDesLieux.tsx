@@ -22,8 +22,15 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "@/hooks/use-toast";
-import { etatsDesLieuxApi, locationsApi, logementsApi, lokatairesApi, Location, Logement, Lokataire, EtatDesLieux } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
+import { etatsDesLieuxApi } from "@/services/EtatDesLieuxService";
+import { locationsApi } from "@/services/LocationService";
+import { logementsApi } from "@/services/LogementService";
+import { lokatairesApi } from "@/services/LokataireService";
+import type { EtatDesLieux } from "@/services/EtatDesLieuxService";
+import type { Location } from "@/services/LocationService";
+import type { Logement } from "@/services/LogementService";
+import type { Lokataire } from "@/services/LokataireService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

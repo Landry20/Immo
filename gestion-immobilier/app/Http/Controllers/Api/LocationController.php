@@ -16,9 +16,15 @@ class LocationController extends Controller
     /**
      * Liste toutes les locations avec les détails du logement et du locataire.
      */
-    public function index()
+    /**
+     * Liste toutes les locations de l'agence.
+     */
+    public function index(Request $request)
     {
         $locations = Location::with(['logement', 'locataire'])
+            ->whereHas('logement', function ($query) use ($request) {
+                $query->where('immobiliere_id', $request->user()->immobiliere_id);
+            })
             ->orderBy('created_at', 'desc')
             ->get();
         return response()->json($locations);
@@ -26,7 +32,7 @@ class LocationController extends Controller
 
     /**
      * Enregistre un nouveau contrat de location.
-     * Vérifie si le logement est libre et met à jour son statut après signature.
+     * Vérifie si le logement est libre et l'appartenance à l'agence.
      */
     public function store(Request $request)
     {
@@ -38,6 +44,24 @@ class LocationController extends Controller
             'montant_loyer' => 'required|integer|min:0',
             'caution_versee' => 'nullable|integer|min:0',
         ]);
+
+        // Security Check: Verify Logement belongs to agency
+        $logement = Logement::where('id', $request->logement_id)
+                            ->where('immobiliere_id', $request->user()->immobiliere_id)
+                            ->first();
+
+        if (!$logement) {
+             return response()->json(['message' => 'Logement invalide ou non autorisé.'], 403);
+        }
+        
+        // Security Check: Verify Tennant belongs to agency (Optional but recommended)
+        $locataire = \App\Models\Lokataire::where('id', $request->locataire_id)
+                            ->where('immobiliere_id', $request->user()->immobiliere_id)
+                            ->first();
+                            
+        if (!$locataire) {
+             return response()->json(['message' => 'Locataire invalide ou non autorisé.'], 403);
+        }
 
         $existing = Location::where('logement_id', $request->logement_id)
             ->where('statut', 'actif')
@@ -60,7 +84,7 @@ class LocationController extends Controller
                 'statut' => 'actif'
             ]);
 
-            Logement::where('id', $request->logement_id)->update(['statut' => 'occupe']);
+            $logement->update(['statut' => 'occupe']);
 
             DB::commit();
 
@@ -80,7 +104,10 @@ class LocationController extends Controller
      */
     public function terminate(Request $request, $id)
     {
-        $location = Location::findOrFail($id);
+        // Scope resolution
+        $location = Location::whereHas('logement', function ($q) use ($request) {
+            $q->where('immobiliere_id', $request->user()->immobiliere_id);
+        })->findOrFail($id);
         
         if ($location->statut !== 'actif') {
             return response()->json(['message' => 'Cette location est déjà terminée.'], 422);
@@ -111,7 +138,10 @@ class LocationController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $location = Location::findOrFail($id);
+        // Scope resolution
+        $location = Location::whereHas('logement', function ($q) use ($request) {
+            $q->where('immobiliere_id', $request->user()->immobiliere_id);
+        })->findOrFail($id);
 
         $request->validate([
             'date_debut' => 'required|date',
@@ -130,7 +160,10 @@ class LocationController extends Controller
      */
     public function toggleStatus(Request $request, $id)
     {
-        $location = Location::findOrFail($id);
+        // Scope resolution
+        $location = Location::whereHas('logement', function ($q) use ($request) {
+            $q->where('immobiliere_id', $request->user()->immobiliere_id);
+        })->findOrFail($id);
         
         if ($location->statut === 'actif') {
             $location->update([

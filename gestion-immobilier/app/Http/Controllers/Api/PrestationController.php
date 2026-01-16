@@ -16,11 +16,15 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class PrestationController extends Controller
 {
     /**
-     * Liste toutes les prestations avec leurs relations (propriétaire, logement, locataire).
+     * Liste toutes les prestations de l'agence.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $prestations = Prestation::with(['proprietaire', 'logement', 'lokataire'])->get();
+        $prestations = Prestation::with(['proprietaire', 'logement', 'lokataire'])
+            ->whereHas('logement', function ($query) use ($request) {
+                $query->where('immobiliere_id', $request->user()->immobiliere_id);
+            })
+            ->get();
         return response()->json($prestations);
     }
 
@@ -44,12 +48,16 @@ class PrestationController extends Controller
             'tax_amount' => 'nullable|numeric|min:0',
         ]);
 
+        // Security: Ensure relationships belong to Agency
+        $logement = Logement::where('id', $request->logement_id)
+                            ->where('immobiliere_id', $request->user()->immobiliere_id)
+                            ->firstOrFail();
+
         $data['statut'] = $data['statut'] ?? 'en_attente';
 
         $prestation = Prestation::create($data);
 
         if ($prestation->statut === 'actif') {
-            $logement = Logement::find($prestation->logement_id);
             $logement->update(['statut' => 'occupé']);
         }
 
@@ -71,7 +79,10 @@ class PrestationController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $prestation = Prestation::findOrFail($id);
+        // Scope resolution
+        $prestation = Prestation::whereHas('logement', function ($q) use ($request) {
+            $q->where('immobiliere_id', $request->user()->immobiliere_id);
+        })->findOrFail($id);
 
         $data = $request->validate([
             'proprietaire_id' => 'required|exists:proprietaires,id',
@@ -108,7 +119,11 @@ class PrestationController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $prestation = Prestation::findOrFail($id);
+        // Scope resolution via auth() helper
+        $prestation = Prestation::whereHas('logement', function ($q) {
+            $q->where('immobiliere_id', auth()->user()->immobiliere_id);
+        })->findOrFail($id);
+
         $logement = Logement::find($prestation->logement_id);
 
         if ($logement) {
@@ -125,7 +140,12 @@ class PrestationController extends Controller
      */
     public function generateReceipt($id)
     {
-        $prestation = Prestation::with(['proprietaire', 'logement', 'lokataire'])->findOrFail($id);
+        // Scope resolution via auth()
+        $prestation = Prestation::with(['proprietaire', 'logement', 'lokataire'])
+            ->whereHas('logement', function ($q) {
+                $q->where('immobiliere_id', auth()->user()->immobiliere_id);
+            })
+            ->findOrFail($id);
 
         $pdf = Pdf::loadView('pdf.paiement_recu', compact('prestation'));
         return $pdf->download('recu_paiement_' . $prestation->id . '.pdf');
@@ -137,7 +157,10 @@ class PrestationController extends Controller
      */
     public function exportHistory(Request $request)
     {
-        $query = Prestation::with(['proprietaire', 'logement', 'lokataire']);
+        $query = Prestation::with(['proprietaire', 'logement', 'lokataire'])
+                 ->whereHas('logement', function ($q) use ($request) {
+                     $q->where('immobiliere_id', $request->user()->immobiliere_id);
+                 });
 
         // Filtres
         if ($request->filled('ville')) {

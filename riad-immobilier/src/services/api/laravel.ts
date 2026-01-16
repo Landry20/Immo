@@ -1,10 +1,10 @@
 // Configuration de l'API Laravel
-const LARAVEL_API_URL = import.meta.env.VITE_LARAVEL_API_URL || 'http://localhost:8000/api';
+import { API_BASE_URL as LARAVEL_API_URL } from '../../api-config';
 
 // Helper pour les appels API
 async function apiCall(endpoint: string, options?: RequestInit) {
   const token = localStorage.getItem('token');
-  
+
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -33,7 +33,7 @@ export const companyAuth = {
       body: JSON.stringify({ email, password }),
     });
   },
-  
+
   logout: async () => {
     localStorage.removeItem('token');
     localStorage.removeItem('company');
@@ -48,7 +48,7 @@ export const systemAdminAuth = {
       body: JSON.stringify({ email, password }),
     });
   },
-  
+
   logout: async () => {
     localStorage.removeItem('token');
     localStorage.removeItem('admin');
@@ -60,7 +60,7 @@ export const companiesApi = {
   getAll: async () => {
     return apiCall('/system-admin/companies');
   },
-  
+
   create: async (data: {
     name: string;
     email: string;
@@ -71,7 +71,7 @@ export const companiesApi = {
       body: JSON.stringify(data),
     });
   },
-  
+
   update: async (id: string, data: Partial<{
     name: string;
     email: string;
@@ -82,7 +82,7 @@ export const companiesApi = {
       body: JSON.stringify(data),
     });
   },
-  
+
   toggleStatus: async (id: string) => {
     return apiCall(`/system-admin/companies/${id}/toggle-status`, {
       method: 'POST',
@@ -95,17 +95,17 @@ export const modulesApi = {
   getAll: async () => {
     return apiCall('/modules');
   },
-  
+
   getCompanyModules: async (companyId: string) => {
     return apiCall(`/companies/${companyId}/modules`);
   },
-  
+
   subscribe: async (companyId: string, moduleId: string) => {
     return apiCall(`/system-admin/companies/${companyId}/modules/${moduleId}/subscribe`, {
       method: 'POST',
     });
   },
-  
+
   unsubscribe: async (companyId: string, moduleId: string) => {
     return apiCall(`/system-admin/companies/${companyId}/modules/${moduleId}/unsubscribe`, {
       method: 'POST',
@@ -118,7 +118,7 @@ export const paymentsApi = {
   getCompanyPayments: async (companyId: string) => {
     return apiCall(`/system-admin/companies/${companyId}/payments`);
   },
-  
+
   recordPayment: async (companyId: string, moduleId: string, data: {
     amount: number;
     payment_date: string;

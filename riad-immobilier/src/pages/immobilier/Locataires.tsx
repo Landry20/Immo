@@ -23,7 +23,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { lokatairesApi, Lokataire } from "@/lib/api";
+import { lokatairesApi } from "@/services/LokataireService";
+import type { Lokataire } from "@/services/LokataireService";
 
 export default function Locataires() {
   const [locataires, setLocataires] = useState<Lokataire[]>([]);

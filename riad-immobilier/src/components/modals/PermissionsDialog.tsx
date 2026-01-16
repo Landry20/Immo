@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { MENU_ITEMS } from "@/constants/menu";
-import { User, personnelApi } from "@/lib/api";
+import { personnelApi } from "@/services/PersonnelService";
+import type { User } from "@/services/PersonnelService";
 import { Loader2, Shield } from "lucide-react";
 import { toast } from "sonner";
 
@@ -63,7 +64,7 @@ export function PermissionsDialog({ open, onOpenChange, user, onSuccess }: Permi
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Gérer les permissions</DialogTitle>
                     <p className="text-sm text-muted-foreground">

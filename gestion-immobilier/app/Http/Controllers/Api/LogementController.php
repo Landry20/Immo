@@ -17,9 +17,16 @@ class LogementController extends Controller
     /**
      * Liste tous les logements avec possibilité de filtrer par ville, commune ou statut.
      */
+    /**
+     * Liste tous les logements de l'agence connectée.
+     */
     public function index(Request $request)
     {
-        $query = Logement::with('proprietaire');
+        $user = $request->user();
+        
+        // Force scope to current agency
+        $query = Logement::with('proprietaire')
+                        ->where('immobiliere_id', $user->immobiliere_id);
 
         if ($request->has('ville') && $request->ville) {
             $query->where('ville', 'LIKE', $request->ville);
@@ -36,17 +43,19 @@ class LogementController extends Controller
     }
 
     /**
-     * Affiche les détails d'un logement spécifique.
+     * Affiche les détails d'un logement spécifique (vérifie l'appartenance).
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $logement = Logement::with('proprietaire')->findOrFail($id);
+        $logement = Logement::with('proprietaire')
+                            ->where('immobiliere_id', $request->user()->immobiliere_id)
+                            ->findOrFail($id);
+                            
         return response()->json($logement);
     }
 
     /**
-     * Ajoute un nouveau logement dans la base de données.
-     * Gère également le téléchargement de l'image et de la vidéo descriptive.
+     * Ajoute un nouveau logement pour l'agence connectée.
      */
     public function store(Request $request)
     {
@@ -78,6 +87,8 @@ class LogementController extends Controller
         }
 
         $data['statut'] = 'libre';
+        // Auto-assign Agency ID
+        $data['immobiliere_id'] = $request->user()->immobiliere_id;
 
         $logement = Logement::create($data);
 
@@ -90,7 +101,7 @@ class LogementController extends Controller
     }
 
     /**
-     * Modifie les informations d'un logement existant.
+     * Modifie les informations d'un logement existant (si appartient à l'agence).
      * Remplace les fichiers médias si de nouveaux sont fournis.
      */
     public function update(Request $request, $id)
@@ -99,7 +110,9 @@ class LogementController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $logement = Logement::findOrFail($id);
+        // Scope to agency
+        $logement = Logement::where('immobiliere_id', $request->user()->immobiliere_id)
+                            ->findOrFail($id);
 
         $data = $request->validate([
             'proprietaire_id' => 'required|exists:proprietaires,id',
@@ -138,7 +151,7 @@ class LogementController extends Controller
     }
 
     /**
-     * Supprime un logement de la base de données ainsi que ses fichiers associés.
+     * Supprime un logement de la base de données ainsi que ses fichiers associés (si appartient à l'agence).
      */
     public function destroy($id)
     {
@@ -146,7 +159,9 @@ class LogementController extends Controller
             return response()->json(['message' => 'Vous n\'avez pas les autorisations nécessaires'], 403);
         }
 
-        $logement = Logement::findOrFail($id);
+        // Scope to agency using global auth() helper since request is not injected by default in destroy
+        $logement = Logement::where('immobiliere_id', auth()->user()->immobiliere_id)
+                            ->findOrFail($id);
 
         if ($logement->image) Storage::disk('public')->delete($logement->image);
         if ($logement->video) Storage::disk('public')->delete($logement->video);

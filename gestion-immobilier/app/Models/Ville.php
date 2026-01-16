@@ -15,4 +15,9 @@ class Ville extends Model
     {
         return $this->hasMany(Commune::class);
     }
+
+    public function immobilieres()
+    {
+        return $this->hasMany(Immobiliere::class);
+    }
 }

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 class Logement extends Model
 {
     use HasFactory;
+    use BelongsToImmobiliere;
 
     /**
      * Les attributs qui peuvent être assignés en masse.
@@ -18,19 +19,20 @@ class Logement extends Model
      */
     protected $fillable = [
         'proprietaire_id',
+        'ville_id',
+        'commune_id',
         'titre',
-        'ville',
-        'commune',
+        'description',
         'adresse',
-        'type_maison',
-        'categorie',
-        'prix',
+        'type',
+        'prix_mensuel',
+        'statut',
+        'nb_pieces',
+        'surface',
+        'etage',
         'mois_caution',
         'mois_avance',
-        'superficie',
-        'image',
-        'video',
-        'statut',
+        'immobiliere_id',
     ];
 
     /**

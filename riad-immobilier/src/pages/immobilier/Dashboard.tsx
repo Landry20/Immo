@@ -5,7 +5,11 @@ import { StatCard } from "@/components/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WebStreamer } from "@/components/WebStreamer";
 import { motion } from "framer-motion";
-import { logementsApi, lokatairesApi, commissionsApi, prestationsApi, Logement } from "@/lib/api";
+import { logementsApi } from "@/services/LogementService";
+import { lokatairesApi } from "@/services/LokataireService";
+import { commissionsApi } from "@/services/CommissionService";
+import { prestationsApi } from "@/services/PrestationService";
+import type { Logement } from "@/services/LogementService";
 
 export default function Dashboard() {
   const [stats, setStats] = useState({

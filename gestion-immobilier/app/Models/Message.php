@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\BelongsToImmobiliere;
 
 class Message extends Model
 {
     use HasFactory;
+    use BelongsToImmobiliere;
 
     protected $fillable = [
         'client_id',
@@ -16,6 +18,7 @@ class Message extends Model
         'message',
         'sender_type',
         'is_read',
+        'immobiliere_id',
     ];
 
     protected $casts = [

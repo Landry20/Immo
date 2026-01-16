@@ -7,7 +7,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { locationsApi, logementsApi, lokatairesApi, geographyApi, proprietairesApi, Location, Logement, Lokataire, Ville, Commune, Proprietaire } from "@/lib/api";
+import { locationsApi } from "@/services/LocationService";
+import { logementsApi } from "@/services/LogementService";
+import { lokatairesApi } from "@/services/LokataireService";
+import { geographyApi } from "@/services/GeographyService";
+import { proprietairesApi } from "@/services/ProprietaireService";
+import type { Location } from "@/services/LocationService";
+import type { Logement } from "@/services/LogementService";
+import type { Lokataire } from "@/services/LokataireService";
+import type { Ville, Commune } from "@/services/GeographyService";
+import type { Proprietaire } from "@/services/ProprietaireService";
 import { Plus, Search, Calendar, Home, User, Trash2, FileText, CheckCircle, XCircle, RefreshCw, FolderOpen, Loader2, Check, ChevronsUpDown, Building2 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

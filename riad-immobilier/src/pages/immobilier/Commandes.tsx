@@ -14,7 +14,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
-import { messagesApi, Message } from "@/lib/api";
+import { messagesApi } from "@/services/MessageService";
+import type { Message } from "@/services/MessageService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -55,7 +56,7 @@ export default function Commandes() {
   const handleViewMessage = (message: Message) => {
     setSelectedMessage(message);
     setDetailsOpen(true);
-    
+
     if (!message.is_read && message.sender_type === 'client') {
       markAsReadMutation.mutate(message.id);
     }
@@ -68,24 +69,24 @@ export default function Commandes() {
   const filteredMessages = messages.filter((message) => {
     // Filtrer seulement les messages envoyés par des clients
     if (message.sender_type !== 'client') return false;
-    
+
     const messageContent = message.message || '';
     const clientName = message.client?.nom_complet || '';
     const clientEmail = message.client?.email || '';
-    
-    const matchSearch = 
+
+    const matchSearch =
       clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       clientEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
       message.logement?.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
       messageContent.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchTab = 
+
+    const matchTab =
       activeTab === "all" ||
       (activeTab === "unread" && !message.is_read) ||
       (activeTab === "read" && message.is_read) ||
       (activeTab === "property" && message.logement_id) ||
       (activeTab === "service" && !message.logement_id);
-    
+
     return matchSearch && matchTab;
   });
 

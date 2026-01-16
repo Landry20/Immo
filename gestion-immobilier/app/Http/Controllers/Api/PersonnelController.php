@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CredentialsEmail;
 
 class PersonnelController extends Controller
 {
@@ -46,12 +48,64 @@ class PersonnelController extends Controller
             'role' => $request->role,
             'statut' => true,
             'permissions' => $request->role === 'admin' ? [] : ['/dashboard', '/profil'],
+            'immobiliere_id' => $request->user()->immobiliere_id,
         ]);
 
+        // Send Welcome Email
+        try {
+            $companyName = $user->immobiliere ? $user->immobiliere->nom : 'Notre Agence';
+            Mail::to($user->email)->send(new CredentialsEmail(
+                $user->nom_complet,
+                $user->email,
+                $plainPassword,
+                $companyName,
+                'new_account'
+            ));
+        } catch (\Exception $e) {
+            Log::error("Erreur envoi mail bienvenue: " . $e->getMessage());
+        }
+
         return response()->json([
-            'message' => 'Personnel créé avec succès.',
+            'message' => 'Personnel créé avec succès. Un email avec les accès a été envoyé.',
             'user' => $user
         ], 201);
+    }
+
+    /**
+     * Reset password and send email
+     */
+    public function resetPassword(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Seul l'admin de l'agence ou le super-admin peut réinitialiser
+        if ($request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Non autorisé'], 403);
+        }
+
+        $plainPassword = Str::random(8);
+        $user->password = $plainPassword;
+        $user->visible_password = $plainPassword;
+        $user->save();
+
+        try {
+            $companyName = $user->immobiliere ? $user->immobiliere->nom : 'System Core';
+            Mail::to($user->email)->send(new CredentialsEmail(
+                $user->nom_complet,
+                $user->email,
+                $plainPassword,
+                $companyName,
+                'password_reset'
+            ));
+        } catch (\Exception $e) {
+            Log::error("Erreur envoi mail reset: " . $e->getMessage());
+            return response()->json(['message' => 'Mot de passe réinitialisé mais erreur d\'envoi d\'email.'], 500);
+        }
+
+        return response()->json([
+            'message' => 'Mot de passe réinitialisé et envoyé par email.',
+            'user' => $user
+        ]);
     }
 
     /**

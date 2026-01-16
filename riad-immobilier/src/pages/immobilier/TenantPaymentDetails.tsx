@@ -8,7 +8,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, User, Home, Calendar, CheckCircle2, XCircle, Download, Clock, AlertTriangle, AlertCircle } from "lucide-react";
 import { format, eachMonthOfInterval, startOfMonth, isSameMonth, subMonths, isBefore, addMonths, startOfQuarter, endOfQuarter, isWithinInterval } from "date-fns";
 import { fr } from "date-fns/locale";
-import { prestationsApi, Prestation, locationsApi, Location as LocationContract } from "@/lib/api";
+import { prestationsApi } from "@/services/PrestationService";
+import { locationsApi } from "@/services/LocationService";
+import type { Prestation } from "@/services/PrestationService";
+import type { Location as LocationContract } from "@/services/LocationService";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
