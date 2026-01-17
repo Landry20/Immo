@@ -8,8 +8,7 @@ use App\Traits\BelongsToImmobiliere;
 
 class Proprietaire extends Model
 {
-    use HasFactory;
-    use BelongsToImmobiliere;
+    use HasFactory, BelongsToImmobiliere;
 
     protected $fillable = [
         'nom_complet',

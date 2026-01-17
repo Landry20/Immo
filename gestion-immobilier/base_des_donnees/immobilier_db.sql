@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : sam. 17 jan. 2026 à 00:37
+-- Généré le : sam. 17 jan. 2026 à 03:19
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -92,11 +92,22 @@ CREATE TABLE `clients` (
   `email` varchar(255) NOT NULL,
   `contact` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
+  `client_type` enum('proprietaire','locataire') DEFAULT NULL,
+  `proprietaire_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `lokataire_id` bigint(20) UNSIGNED DEFAULT NULL,
   `statut` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `immobiliere_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `clients`
+--
+
+INSERT INTO `clients` (`id`, `nom_complet`, `email`, `contact`, `password`, `client_type`, `proprietaire_id`, `lokataire_id`, `statut`, `created_at`, `updated_at`, `immobiliere_id`) VALUES
+(1, 'jean dupont', 'nazalandry2004@gmail.com', '2345679876', '$2y$12$FJm2YThlpjGrQ/XtLocyhuWJVwhyOav72eZkKxRP0a/lLd13AjH.W', 'proprietaire', 1, NULL, 1, '2026-01-17 00:24:48', '2026-01-17 00:24:48', 2),
+(2, 'dupont', 'loukoulandry2020@gmail.com', '0708772062', '$2y$12$o0USy/dEHKh3FsypOAKTc.Ad3vKYB0akOi5d1o4yXDai2hulB9GYC', 'locataire', NULL, 2, 1, '2026-01-17 00:42:39', '2026-01-17 00:42:39', 2);
 
 -- --------------------------------------------------------
 
@@ -265,6 +276,13 @@ CREATE TABLE `historique` (
   `immobiliere_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Déchargement des données de la table `historique`
+--
+
+INSERT INTO `historique` (`id`, `user_id`, `type`, `action`, `description`, `montant`, `details`, `metadata`, `created_at`, `updated_at`, `immobiliere_id`) VALUES
+(1, 4, 'paiement', 'cree', 'Propriétaire créé: jean dupont', NULL, NULL, NULL, '2026-01-17 00:23:42', '2026-01-17 00:23:42', 2);
+
 -- --------------------------------------------------------
 
 --
@@ -418,6 +436,13 @@ CREATE TABLE `lokataires` (
   `immobiliere_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Déchargement des données de la table `lokataires`
+--
+
+INSERT INTO `lokataires` (`id`, `nom_complet`, `numero`, `email`, `carte_identite`, `numero_piece`, `photo`, `profession`, `statut`, `created_at`, `updated_at`, `immobiliere_id`) VALUES
+(2, 'dupont', '0708772062', 'loukoulandry2020@gmail.com', 'CNI', 'CI3234456', NULL, NULL, 'prêt', '2026-01-17 00:42:26', '2026-01-17 00:42:26', 2);
+
 -- --------------------------------------------------------
 
 --
@@ -506,7 +531,10 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (37, '2026_01_15_230120_create_immobilieres_table', 5),
 (38, '2026_01_15_230146_add_immobiliere_id_to_all_tables', 5),
 (39, '2026_01_15_230503_add_immobiliere_id_to_clients_table', 6),
-(40, '2026_01_16_180411_add_location_to_immobilieres_table', 7);
+(40, '2026_01_16_180411_add_location_to_immobilieres_table', 7),
+(41, '2026_01_17_010000_update_clients_table_for_portal', 8),
+(42, '2026_01_17_003154_create_system_supports_table', 9),
+(43, '2026_01_17_022000_add_email_to_proprietaires_table', 10);
 
 -- --------------------------------------------------------
 
@@ -550,8 +578,10 @@ CREATE TABLE `personal_access_tokens` (
 --
 
 INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`, `created_at`, `updated_at`) VALUES
-(2, 'App\\Models\\User', 3, 'user-token', '0a52337c377ec5df1f37c8375ca5cbd5c2eba680ed39537cf7195c2adb66d858', '[\"*\"]', '2026-01-16 22:08:07', NULL, '2026-01-15 23:36:16', '2026-01-16 22:08:07'),
-(3, 'App\\Models\\User', 4, 'user-token', '6b737177fc9afd05a3fd828d3c4735ebe60da4681b7cb7cbc486551757785faf', '[\"*\"]', '2026-01-16 22:29:10', NULL, '2026-01-16 22:09:48', '2026-01-16 22:29:10');
+(2, 'App\\Models\\User', 3, 'user-token', '0a52337c377ec5df1f37c8375ca5cbd5c2eba680ed39537cf7195c2adb66d858', '[\"*\"]', '2026-01-17 00:46:48', NULL, '2026-01-15 23:36:16', '2026-01-17 00:46:48'),
+(3, 'App\\Models\\User', 4, 'user-token', '6b737177fc9afd05a3fd828d3c4735ebe60da4681b7cb7cbc486551757785faf', '[\"*\"]', '2026-01-17 00:42:27', NULL, '2026-01-16 22:09:48', '2026-01-17 00:42:27'),
+(4, 'App\\Models\\Client', 1, 'client-token', '3c7339363a533c5e8536a6747bce259d6c8d726db94f9cce72f3f0809a323654', '[\"*\"]', '2026-01-17 00:38:25', NULL, '2026-01-17 00:24:48', '2026-01-17 00:38:25'),
+(5, 'App\\Models\\Client', 2, 'client-token', 'a64d87727763468715747e812d302c5b69226164fa12d7633783b8ab2e1bd450', '[\"*\"]', '2026-01-17 01:18:06', NULL, '2026-01-17 00:42:39', '2026-01-17 01:18:06');
 
 -- --------------------------------------------------------
 
@@ -583,6 +613,7 @@ CREATE TABLE `prestations` (
 CREATE TABLE `proprietaires` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `nom_complet` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
   `contact` varchar(255) NOT NULL,
   `ville` varchar(255) DEFAULT NULL,
   `commune` varchar(255) DEFAULT NULL,
@@ -596,6 +627,13 @@ CREATE TABLE `proprietaires` (
   `immobiliere_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Déchargement des données de la table `proprietaires`
+--
+
+INSERT INTO `proprietaires` (`id`, `nom_complet`, `email`, `contact`, `ville`, `commune`, `type_piece`, `photo_piece_recto`, `photo_piece_verso`, `numero_piece_identite`, `statut`, `created_at`, `updated_at`, `immobiliere_id`) VALUES
+(1, 'jean dupont', 'nazalandry2004@gmail.com', '2345679876', NULL, NULL, NULL, NULL, NULL, 'CI243544565', 1, '2026-01-17 00:23:42', '2026-01-17 00:23:42', 2);
+
 -- --------------------------------------------------------
 
 --
@@ -608,6 +646,23 @@ CREATE TABLE `streams` (
   `stream_url` varchar(255) DEFAULT NULL,
   `is_live` tinyint(1) NOT NULL DEFAULT 0,
   `viewer_count` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `system_supports`
+--
+
+CREATE TABLE `system_supports` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `contact` varchar(255) DEFAULT NULL,
+  `message` text NOT NULL,
+  `type` enum('bug','connexion','autre') NOT NULL DEFAULT 'bug',
+  `statut` enum('nouveau','en_cours','resolu') NOT NULL DEFAULT 'nouveau',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -704,7 +759,9 @@ ALTER TABLE `clients`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `clients_email_unique` (`email`),
   ADD UNIQUE KEY `clients_contact_unique` (`contact`),
-  ADD KEY `clients_immobiliere_id_foreign` (`immobiliere_id`);
+  ADD KEY `clients_immobiliere_id_foreign` (`immobiliere_id`),
+  ADD KEY `clients_proprietaire_id_foreign` (`proprietaire_id`),
+  ADD KEY `clients_lokataire_id_foreign` (`lokataire_id`);
 
 --
 -- Index pour la table `commissions`
@@ -881,6 +938,12 @@ ALTER TABLE `streams`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Index pour la table `system_supports`
+--
+ALTER TABLE `system_supports`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Index pour la table `users`
 --
 ALTER TABLE `users`
@@ -915,7 +978,7 @@ ALTER TABLE `caisses`
 -- AUTO_INCREMENT pour la table `clients`
 --
 ALTER TABLE `clients`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT pour la table `commissions`
@@ -963,7 +1026,7 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT pour la table `historique`
 --
 ALTER TABLE `historique`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT pour la table `hospitals`
@@ -999,7 +1062,7 @@ ALTER TABLE `logements`
 -- AUTO_INCREMENT pour la table `lokataires`
 --
 ALTER TABLE `lokataires`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT pour la table `menus`
@@ -1017,13 +1080,13 @@ ALTER TABLE `messages`
 -- AUTO_INCREMENT pour la table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT pour la table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `prestations`
@@ -1035,12 +1098,18 @@ ALTER TABLE `prestations`
 -- AUTO_INCREMENT pour la table `proprietaires`
 --
 ALTER TABLE `proprietaires`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT pour la table `streams`
 --
 ALTER TABLE `streams`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `system_supports`
+--
+ALTER TABLE `system_supports`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
@@ -1071,7 +1140,9 @@ ALTER TABLE `autorisations`
 -- Contraintes pour la table `clients`
 --
 ALTER TABLE `clients`
-  ADD CONSTRAINT `clients_immobiliere_id_foreign` FOREIGN KEY (`immobiliere_id`) REFERENCES `immobilieres` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `clients_immobiliere_id_foreign` FOREIGN KEY (`immobiliere_id`) REFERENCES `immobilieres` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `clients_lokataire_id_foreign` FOREIGN KEY (`lokataire_id`) REFERENCES `lokataires` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `clients_proprietaire_id_foreign` FOREIGN KEY (`proprietaire_id`) REFERENCES `proprietaires` (`id`) ON DELETE CASCADE;
 
 --
 -- Contraintes pour la table `commissions`

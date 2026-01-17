@@ -106,8 +106,8 @@ export function AppSidebar() {
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-foreground truncate max-w-[150px]" title="ImmoGest">
-                  ImmoGest
+                <h2 className="text-sm font-black text-foreground uppercase tracking-wider truncate max-w-[150px]" title="Gestion Immobilière">
+                  Gestion Immobilière
                 </h2>
                 <p className="text-xs text-muted-foreground truncate" title={user?.immobiliere?.nom}>
                   {user?.immobiliere?.nom || "Gestion immobilière"}

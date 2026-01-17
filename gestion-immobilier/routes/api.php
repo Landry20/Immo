@@ -52,6 +52,14 @@ Route::prefix('system')->group(function () {
     Route::post('/setup-admin', [SystemController::class, 'setupSystemAdmin']);
 });
 
+// Routes Portail Client
+Route::post('/client/support', [\App\Http\Controllers\Api\SystemSupportController::class, 'reportIssue']); // Route publique pour bugs/aide
+
+// Routes Système (SaaS)
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/system/support', [\App\Http\Controllers\Api\SystemSupportController::class, 'index'])->middleware('can:manage-system'); // Uniquement Admin Système
+});
+
 // ROUTES PROTÉGÉES (VIA SANCTUM)
 Route::middleware(['auth:sanctum', 'immo_status'])->group(function () {
     
@@ -145,10 +153,25 @@ Route::middleware(['auth:sanctum', 'immo_status'])->group(function () {
         Route::patch('/{id}/read', [UserController::class, 'markNotificationAsRead']);
         Route::patch('/read-all', [UserController::class, 'markAllNotificationsAsRead']);
     });
+
+    // PORTAIL CLIENT (Propriétaires & Locataires)
+    Route::middleware(['auth:sanctum'])->prefix('client-portal')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Api\ClientPortalController::class, 'getDashboard']);
+        Route::get('/owner/assets', [\App\Http\Controllers\Api\ClientPortalController::class, 'getOwnerAssets']);
+        Route::get('/tenant/rent-history', [\App\Http\Controllers\Api\ClientPortalController::class, 'getTenantRentHistory']);
+        Route::get('/quittance/{id}/pdf', [\App\Http\Controllers\Api\ClientPortalController::class, 'generateQuittance']);
+        Route::get('/decompte/{id}/pdf', [\App\Http\Controllers\Api\ClientPortalController::class, 'generateDecompte']);
+    });
+});
+
+// Routes Géographiques Partagées
+Route::middleware(['auth:sanctum'])->prefix('geography')->group(function () {
+    Route::get('/villes', [App\Http\Controllers\Api\GeographyController::class, 'getVilles']);
+    Route::get('/villes/{id}/communes', [App\Http\Controllers\Api\GeographyController::class, 'getCommunes']);
 });
 
 // ADMINISTRATION SYSTÈME (SUPER-ADMIN UNIQUEMENT)
-    Route::middleware(['auth:sanctum', 'super_admin'])->prefix('system')->group(function () {
+Route::middleware(['auth:sanctum', 'super_admin'])->prefix('system')->group(function () {
     Route::get('/immobilieres', [SystemController::class, 'index']);
     Route::post('/immobilieres', [SystemController::class, 'store']);
     Route::put('/immobilieres/{id}', [SystemController::class, 'update']);
@@ -165,10 +188,6 @@ Route::middleware(['auth:sanctum', 'immo_status'])->group(function () {
     Route::delete('/immobilieres/{id}', [SystemController::class, 'destroy']);
     Route::post('/immobilieres/{id}/warning', [SystemController::class, 'sendWarning']);
     Route::delete('/immobilieres/{id}/admins', [SystemController::class, 'deleteAdmin']);
-
-    // Routes Géographiques
-    Route::get('/villes', [App\Http\Controllers\Api\GeographyController::class, 'getVilles']);
-    Route::get('/villes/{id}/communes', [App\Http\Controllers\Api\GeographyController::class, 'getCommunes']);
 });
 
 // WEBSTREAMER / WEBSTOKER

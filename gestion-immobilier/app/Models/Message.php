@@ -8,8 +8,7 @@ use App\Traits\BelongsToImmobiliere;
 
 class Message extends Model
 {
-    use HasFactory;
-    use BelongsToImmobiliere;
+    use HasFactory, BelongsToImmobiliere;
 
     protected $fillable = [
         'client_id',

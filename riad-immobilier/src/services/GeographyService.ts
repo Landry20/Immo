@@ -13,12 +13,12 @@ export interface Commune {
 
 export const geographyApi = {
     getVilles: async (): Promise<Ville[]> => {
-        const response = await apiClient.get<Ville[]>('/system/villes');
+        const response = await apiClient.get<Ville[]>('/geography/villes');
         return response.data;
     },
 
     getCommunes: async (villeId: number): Promise<Commune[]> => {
-        const response = await apiClient.get<Commune[]>(`/system/villes/${villeId}/communes`);
+        const response = await apiClient.get<Commune[]>(`/geography/villes/${villeId}/communes`);
         return response.data;
     },
 };

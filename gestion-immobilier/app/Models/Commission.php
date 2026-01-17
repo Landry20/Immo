@@ -4,13 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
 use App\Traits\BelongsToImmobiliere;
 
 class Commission extends Model
 {
-    use HasFactory;
-    use BelongsToImmobiliere;
+    use HasFactory, BelongsToImmobiliere;
 
     protected $fillable = [
         'prestation_id',

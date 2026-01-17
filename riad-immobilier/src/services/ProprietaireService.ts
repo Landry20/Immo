@@ -4,6 +4,7 @@ import { Logement } from './LogementService';
 export interface Proprietaire {
     id: number;
     nom_complet: string;
+    email?: string;
     contact: string;
     ville: string;
     commune: string;

@@ -237,8 +237,8 @@ export default function Locataires() {
                     <Input id="nom_complet" value={formData.nom_complet} onChange={handleInputChange} placeholder="Ex: Marie Dupont" required className="rounded-xl" />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="email">Email (Optionnel)</Label>
-                    <Input id="email" type="email" value={formData.email} onChange={handleInputChange} placeholder="marie.d@email.com" className="rounded-xl" />
+                    <Label htmlFor="email">Email <span className="text-destructive">*</span></Label>
+                    <Input id="email" type="email" value={formData.email} onChange={handleInputChange} placeholder="marie.d@email.com" required className="rounded-xl" />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="numero">Téléphone</Label>
@@ -397,8 +397,8 @@ export default function Locataires() {
                 <Input id="nom_complet" value={formData.nom_complet} onChange={handleInputChange} required className="rounded-xl" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-email">Email (Optionnel)</Label>
-                <Input id="email" type="email" value={formData.email} onChange={handleInputChange} className="rounded-xl" />
+                <Label htmlFor="edit-email">Email <span className="text-destructive">*</span></Label>
+                <Input id="email" type="email" value={formData.email} onChange={handleInputChange} required className="rounded-xl" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="numero">Téléphone</Label>

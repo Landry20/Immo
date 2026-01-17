@@ -16,6 +16,8 @@ interface AuthContextType {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updatePermissions: (permissions: string[]) => void;
+  client: any | null;
+  loginClient: (email: string, contact: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,17 +27,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [client, setClient] = useState<any | null>(null);
   const navigate = useNavigate();
 
   const clearAuth = useCallback(() => {
     setIsAuthenticated(false);
     setUserRole(null);
     setUser(null);
+    setClient(null);
     localStorage.removeItem("auth_token");
     localStorage.removeItem("auth_user");
+    localStorage.removeItem("auth_client");
     localStorage.removeItem("isAuthenticated");
     localStorage.removeItem("userRole");
-    navigate("/login");
+    // Rediriger vers le login approprié
+    if (window.location.pathname.startsWith('/client')) {
+      navigate("/client/login");
+    } else {
+      navigate("/login");
+    }
   }, [navigate]);
 
   const refreshUser = useCallback(async () => {
@@ -60,18 +70,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
     const savedUser = localStorage.getItem("auth_user");
+    const savedClient = localStorage.getItem("auth_client");
 
-    if (token && savedUser) {
-      try {
-        const userData = JSON.parse(savedUser);
-        setIsAuthenticated(true);
-        setUser(userData);
-        setUserRole(userData.role === 'admin' ? 'admin' : 'employee');
-        refreshUser().catch(() => {
+    if (token) {
+      if (savedUser) {
+        try {
+          const userData = JSON.parse(savedUser);
+          setIsAuthenticated(true);
+          setUser(userData);
+          setUserRole(userData.role === 'admin' ? 'admin' : 'employee');
+          refreshUser().catch(() => clearAuth());
+        } catch (error) {
           clearAuth();
-        });
-      } catch (error) {
-        clearAuth();
+        }
+      } else if (savedClient) {
+        try {
+          const clientData = JSON.parse(savedClient);
+          setIsAuthenticated(true);
+          setClient(clientData);
+        } catch (error) {
+          clearAuth();
+        }
       }
     }
     setIsLoading(false);
@@ -107,6 +126,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate("/dashboard");
   };
 
+  const loginClient = async (email: string, contact: string) => {
+    try {
+      const response = await authApi.loginClient({ email, contact });
+      const clientData = response.client;
+      const token = response.token;
+
+      if (clientData && token) {
+        localStorage.setItem("auth_token", token);
+        localStorage.setItem("auth_client", JSON.stringify(clientData));
+        setIsAuthenticated(true);
+        setClient(clientData);
+        navigate("/client/dashboard");
+      } else {
+        throw new Error("Aucune donnée client reçue");
+      }
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   const logout = async () => {
     try {
       await authApi.logout();
@@ -118,7 +157,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading, userRole, user, login, loginUser, logout, refreshUser, updatePermissions }}>
+    <AuthContext.Provider value={{
+      isAuthenticated,
+      isLoading,
+      userRole,
+      user,
+      client,
+      login,
+      loginUser,
+      loginClient,
+      logout,
+      refreshUser,
+      updatePermissions
+    }}>
       {children}
     </AuthContext.Provider>
   );

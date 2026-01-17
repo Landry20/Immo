@@ -1,73 +1,58 @@
-# Welcome to your Lovable project
+# Riad Immobilier - Gestion Immobilière & Portail Client
 
-## Project info
+## 📌 Présentation du Projet
+**Riad Immobilier** est une solution complète de gestion immobilière développée avec **React**, **Vite** et **Tailwind CSS**. Elle permet aux agences immobilières de gérer leur patrimoine, et aux clients (Propriétaires & Locataires) d'accéder à un portail dédié pour suivre leurs biens et contrats.
 
-**URL**: https://lovable.dev/projects/4dbd92ad-4ab7-4ccd-8432-6a24e4cc818f
+## 🚀 Fonctionnalités Récentes
 
-## How can I edit this code?
+### 🔐 Authentification & Sécurité
+- **Système d'Auth Hybride** : Connexion unifiée pour les propriétaires et locataires (recherche intelligente dans les bases de données respectives).
+- **Sécurité Sanctum** : Protection des routes API via Laravel Sanctum.
 
-There are several ways of editing your application.
+### 🏢 Portail Client (Propriétaires)
+- **Tableau de Bord** : Vue d'ensemble du patrimoine, revenus encaissés et statistiques en temps réel.
+- **Mes Biens** : Liste détaillée des logements possédés, avec statut (libre/occupé) et détails financiers.
+- **Documents Officiels** : Accès et téléchargement des décomptes de gestion périodiques au format PDF.
 
-**Use Lovable**
+### 🏠 Portail Client (Locataires)
+- **Ma Location** : Détails complets du contrat de bail actuel, montant du loyer, caution et adresse du bien.
+- **Mes Documents** : Historique des quittances de loyer téléchargeables en PDF.
+- **Suivi de Solde** : Visualisation rapide du dernier paiement et du solde actuel.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/4dbd92ad-4ab7-4ccd-8432-6a24e4cc818f) and start prompting.
+### 📱 Optimisations Mobiles & PWA
+- **Progressive Web App (PWA)** : Installation facile sur l'écran d'accueil avec bandeau d'incitation intelligent.
+- **Responsive Design** : Interface entièrement repensée pour smartphones et tablettes.
+- **UX Fluide** : Sidebar auto-fermante après clic sur mobile et bouton "Actualiser" rapide dans le header.
 
-Changes made via Lovable will be committed automatically to this repo.
+### 🛠 Améliorations Techniques (Backend & Frontend)
+- **Mode Clair Haute Visibilité** : Correction des problèmes de contraste (texte noir forcé sur fond blanc).
+- **Backend Robuste** : Correction des erreurs 500 liées aux jointures de tables et harmonisation des schémas de données (`locataire_id`).
+- **Accessibilité** : Respect des standards WAI-ARIA (DialogTitles, Aria-labels).
 
-**Use your preferred IDE**
+## 🛠 Technologies utilisées
+- **Frontend** : React 18, TypeScript, Vite, Tailwind CSS, Framer Motion.
+- **Composants UI** : Shadcn/ui, Lucide React.
+- **Backend (API)** : Laravel, Sanctum, DomPDF.
+- **Theme** : Next-themes (Light/Dark mode).
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## 💻 Installation Locale
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Clonez le dépôt
+git clone <URL_DU_REPO>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Installez les dépendances
+npm install
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Lancez le serveur de développement
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## 📖 Structure du Code (Frontend)
+- `src/pages/client/` : Pages dédiées au portail client.
+- `src/components/layouts/` : Layouts Client et Admin.
+- `src/services/` : Intégrations API via Axios.
+- `src/contexts/` : Gestion globale de l'authentification.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/4dbd92ad-4ab7-4ccd-8432-6a24e4cc818f) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+---
+*Dernière mise à jour : Janvier 2026*

@@ -4,14 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\BelongsToImmobiliere;
 
 /**
  * Modèle représentant un bien immobilier (logement)
  */
 class Logement extends Model
 {
-    use HasFactory;
-    use BelongsToImmobiliere;
+    use HasFactory, BelongsToImmobiliere;
 
     /**
      * Les attributs qui peuvent être assignés en masse.

@@ -49,16 +49,57 @@ class AuthController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'contact' => 'required'
         ]);
 
-        $client = Client::where('email', $request->email)->first();
+        // 1. Chercher d'abord dans les propriétaires
+        $proprio = \App\Models\Proprietaire::where('email', $request->email)
+                                           ->where('contact', $request->contact)
+                                           ->first();
+        
+        $clientData = null;
+        if ($proprio) {
+            $clientData = [
+                'nom_complet' => $proprio->nom_complet,
+                'email' => $proprio->email,
+                'contact' => $proprio->contact,
+                'client_type' => 'proprietaire',
+                'proprietaire_id' => $proprio->id,
+                'lokataire_id' => null,
+                'immobiliere_id' => $proprio->immobiliere_id,
+                'password' => $proprio->contact, // Mot de passe par défaut = numéro de téléphone
+            ];
+        } else {
+            // 2. Si non trouvé, chercher dans les locataires
+            $locataire = \App\Models\Lokataire::where('email', $request->email)
+                                              ->where('numero', $request->contact)
+                                              ->first();
+            
+            if ($locataire) {
+                $clientData = [
+                    'nom_complet' => $locataire->nom_complet,
+                    'email' => $locataire->email,
+                    'contact' => $locataire->numero,
+                    'client_type' => 'locataire',
+                    'lokataire_id' => $locataire->id,
+                    'proprietaire_id' => null,
+                    'immobiliere_id' => $locataire->immobiliere_id,
+                    'password' => $locataire->numero, // Mot de passe par défaut = numéro de téléphone
+                ];
+            }
+        }
 
-        if (!$client || !Hash::check($request->password, $client->password)) {
+        if (!$clientData) {
             throw ValidationException::withMessages([
-                'email' => ['Identifiants incorrects.'],
+                'email' => ['Identifiants incorrects (E-mail ou Numéro de téléphone non reconnus dans les bases propriétaires/locataires).'],
             ]);
         }
+
+        // On synchronise/crée le compte Client (Authenticatable) pour Sanctum
+        $client = Client::updateOrCreate(
+            ['email' => $clientData['email']],
+            $clientData
+        );
 
         $token = $client->createToken('client-token')->plainTextToken;
 

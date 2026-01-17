@@ -25,10 +25,20 @@ export const authApi = {
         return response.data;
     },
 
+    loginClient: async (data: { email: string; contact: string }): Promise<AuthResponse> => {
+        const response = await apiClient.post<AuthResponse>('/auth/login-client', data);
+        if (response.data.token) {
+            localStorage.setItem('auth_token', response.data.token);
+            localStorage.setItem('auth_client', JSON.stringify(response.data.client));
+        }
+        return response.data;
+    },
+
     logout: async (): Promise<void> => {
         await apiClient.post('/auth/logout');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_user');
+        localStorage.removeItem('auth_client');
     },
 
     getCurrentUser: async (): Promise<User> => {

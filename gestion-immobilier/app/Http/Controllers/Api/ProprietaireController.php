@@ -37,6 +37,7 @@ class ProprietaireController extends Controller
 
         $data = $request->validate([
             'nom_complet' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
             'contact' => 'required|string', // Unique check should ideally be scoped, kept simple for now
             'ville' => 'nullable|string|max:255',
             'commune' => 'nullable|string|max:255',
@@ -80,6 +81,7 @@ class ProprietaireController extends Controller
 
         $data = $request->validate([
             'nom_complet' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
             'contact' => 'required|string',
             'ville' => 'nullable|string|max:255',
             'commune' => 'nullable|string|max:255',

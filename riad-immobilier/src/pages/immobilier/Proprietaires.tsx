@@ -53,6 +53,7 @@ export default function Proprietaires() {
   // Form State
   const [formData, setFormData] = useState<any>({
     nom_complet: "",
+    email: "",
     contact: "",
     ville: "",
     commune: "",
@@ -191,6 +192,7 @@ export default function Proprietaires() {
       fetchProprietaires();
       setFormData({
         nom_complet: "",
+        email: "",
         contact: "",
         ville: "",
         commune: "",
@@ -214,6 +216,7 @@ export default function Proprietaires() {
     setSelectedProprietaire(proprietaire);
     setFormData({
       nom_complet: proprietaire.nom_complet,
+      email: proprietaire.email || "",
       contact: proprietaire.contact,
       ville: proprietaire.ville || "",
       commune: proprietaire.commune || "",
@@ -482,6 +485,10 @@ export default function Proprietaires() {
                     <Input id="nom" value={formData.nom_complet} onChange={handleInputChange} placeholder="Ex: Jean Dupont" required className="rounded-xl" />
                   </div>
                   <div className="grid gap-2">
+                    <Label htmlFor="email">Email <span className="text-destructive">*</span></Label>
+                    <Input id="email" type="email" value={formData.email} onChange={handleInputChange} placeholder="jean.dupont@email.com" required className="rounded-xl" />
+                  </div>
+                  <div className="grid gap-2">
                     <Label htmlFor="telephone">Téléphone <span className="text-destructive">*</span></Label>
                     <Input id="telephone" type="tel" value={formData.contact} onChange={handleInputChange} placeholder="06 12 34 56 78" required className="rounded-xl" />
                   </div>
@@ -684,11 +691,15 @@ export default function Proprietaires() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-nom">Nom complet</Label>
+                <Label htmlFor="edit-nom">Nom complet <span className="text-destructive">*</span></Label>
                 <Input id="nom" value={formData.nom_complet} onChange={handleInputChange} required className="rounded-xl" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-telephone">Téléphone</Label>
+                <Label htmlFor="edit-email">Email <span className="text-destructive">*</span></Label>
+                <Input id="email" type="email" value={formData.email} onChange={handleInputChange} required className="rounded-xl" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-telephone">Téléphone <span className="text-destructive">*</span></Label>
                 <Input id="telephone" type="tel" value={formData.contact} onChange={handleInputChange} required className="rounded-xl" />
               </div>
               <div className="grid grid-cols-2 gap-4">

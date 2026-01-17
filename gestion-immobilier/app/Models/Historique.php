@@ -8,8 +8,7 @@ use App\Traits\BelongsToImmobiliere;
 
 class Historique extends Model
 {
-    use HasFactory;
-    use BelongsToImmobiliere;
+    use HasFactory, BelongsToImmobiliere;
 
     protected $table = 'historique';
 

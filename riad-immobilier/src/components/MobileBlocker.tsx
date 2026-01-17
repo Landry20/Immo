@@ -19,13 +19,16 @@ export function MobileBlocker({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('resize', checkScreen);
   }, []);
 
-  // Allow mobile access only for public pages (Landing and Visiteurs)
-  const isPublicPage = location.pathname === "/" || location.pathname === "/visiteurs";
+  // Allow mobile access only for public pages and client portal
+  const isAllowedPath =
+    location.pathname === "/" ||
+    location.pathname === "/visiteurs" ||
+    location.pathname.startsWith("/client");
 
   // Autoriser l'accès mobile si l'application est déjà lancée en mode installé (PWA)
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
 
-  if (isSmallScreen && !isPublicPage && !isStandalone) {
+  if (isSmallScreen && !isAllowedPath && !isStandalone) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="max-w-md text-center space-y-6">
